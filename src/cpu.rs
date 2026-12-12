@@ -764,10 +764,15 @@ impl Cpu {
             if inst & 0x0fff_ffff == 0x057f_f01f {
                 return Ok(Op::Clrex);
             }
-            // DSB/DMB/ISB (and the ISB/DSB option variants): bits[31:8] fixed,
-            // low nibble 0xf, bits[7:4] select the barrier flavor.
-            if inst & 0xffff_ff0f == 0xf57f_f00f {
-                return Ok(Op::Barrier);
+            // DSB/DMB/ISB: bits[31:8] fixed, bits[7:4] select the barrier
+            // flavor, and bits[3:0] are the shareability option.  Linux uses
+            // non-0xf options such as `dsb ishst` (0xf57ff04a), so compare
+            // the fixed field and the flavor nibble rather than the option.
+            if inst & 0xffff_ff00 == 0xf57f_f000 {
+                let flavor = (inst >> 4) & 0xf;
+                if (4..=6).contains(&flavor) {
+                    return Ok(Op::Barrier);
+                }
             }
             // PLD/PLDW immediate and register forms.  Bit22 selects PLDW.
             if inst & 0x0f30_f000 == 0x0510_f000 || inst & 0x0f30_f000 == 0x0710_f000 {
