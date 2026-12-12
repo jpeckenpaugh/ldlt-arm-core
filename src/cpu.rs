@@ -2905,21 +2905,21 @@ mod tests {
     fn fiq_banks_r8_to_r12() {
         let mut cpu = Cpu::new();
         cpu.change_mode(FIQ_MODE);
-        for i in 8..13 {
-            cpu.regs[i] = 0x100 + i as u32;
+        for (i, reg) in cpu.regs.iter_mut().enumerate().take(13).skip(8) {
+            *reg = 0x100 + i as u32;
         }
         cpu.change_mode(SVC_MODE);
-        for i in 8..13 {
-            assert_eq!(cpu.regs[i], 0); // the SVC bank was untouched
-            cpu.regs[i] = 0x200 + i as u32;
+        for (i, reg) in cpu.regs.iter_mut().enumerate().take(13).skip(8) {
+            assert_eq!(*reg, 0); // the SVC bank was untouched
+            *reg = 0x200 + i as u32;
         }
         cpu.change_mode(FIQ_MODE);
-        for i in 8..13 {
-            assert_eq!(cpu.regs[i], 0x100 + i as u32); // restored FIQ bank
+        for (i, reg) in cpu.regs.iter().enumerate().take(13).skip(8) {
+            assert_eq!(*reg, 0x100 + i as u32); // restored FIQ bank
         }
         cpu.change_mode(SVC_MODE);
-        for i in 8..13 {
-            assert_eq!(cpu.regs[i], 0x200 + i as u32);
+        for (i, reg) in cpu.regs.iter().enumerate().take(13).skip(8) {
+            assert_eq!(*reg, 0x200 + i as u32);
         }
     }
 
